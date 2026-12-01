@@ -1,17 +1,7 @@
 {
- "fetched_at": "2026-11-30T18:00+09:00",
+ "fetched_at": "2026-12-01T17:31+09:00",
  "errors": [],
  "rows": [
-  {
-   "date": "2026-10-31",
-   "KR_BASE": 3.0,
-   "KR_CD91": null,
-   "KR_3Y": null,
-   "KR_10Y": null,
-   "KR_AA3Y": null,
-   "KR_BBB3Y": null,
-   "USDKRW": null
-  },
   {
    "date": "2026-11-01",
    "KR_BASE": 3.0,
@@ -293,6 +283,16 @@
    "USDKRW": null
   },
   {
+   "date": "2026-11-29",
+   "KR_BASE": 3.25,
+   "KR_CD91": null,
+   "KR_3Y": null,
+   "KR_10Y": null,
+   "KR_AA3Y": null,
+   "KR_BBB3Y": null,
+   "USDKRW": null
+  },
+  {
    "date": "2026-11-30",
    "KR_CD91": 3.4,
    "KR_3Y": 3.674,
@@ -301,15 +301,19 @@
    "KR_BBB3Y": 10.171,
    "USDKRW": 1341.1,
    "KR_BASE": null
+  },
+  {
+   "date": "2026-12-01",
+   "KR_CD91": 3.4,
+   "KR_3Y": 3.693,
+   "KR_10Y": 3.86,
+   "KR_AA3Y": 4.354,
+   "KR_BBB3Y": 10.188,
+   "USDKRW": 1333.7,
+   "KR_BASE": null
   }
  ],
  "monthly": [
-  {
-   "date": "2024-11-01",
-   "KR_CPI": 114.4,
-   "KR_CORE": 113.19,
-   "KR_PPI": 119.1
-  },
   {
    "date": "2024-12-01",
    "KR_CPI": 114.91,
