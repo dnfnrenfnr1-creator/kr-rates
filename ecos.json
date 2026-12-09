@@ -1,17 +1,7 @@
 {
- "fetched_at": "2026-12-08T22:28+09:00",
+ "fetched_at": "2026-12-09T12:43+09:00",
  "errors": [],
  "rows": [
-  {
-   "date": "2026-11-08",
-   "KR_BASE": 3.0,
-   "KR_CD91": null,
-   "KR_3Y": null,
-   "KR_10Y": null,
-   "KR_AA3Y": null,
-   "KR_BBB3Y": null,
-   "USDKRW": null
-  },
   {
    "date": "2026-11-09",
    "KR_BASE": 3.0,
@@ -311,6 +301,16 @@
    "KR_BBB3Y": 10.182,
    "USDKRW": 1315.2,
    "KR_BASE": null
+  },
+  {
+   "date": "2026-12-09",
+   "USDKRW": 1316.8,
+   "KR_BASE": null,
+   "KR_CD91": null,
+   "KR_3Y": null,
+   "KR_10Y": null,
+   "KR_AA3Y": null,
+   "KR_BBB3Y": null
   }
  ],
  "monthly": [
