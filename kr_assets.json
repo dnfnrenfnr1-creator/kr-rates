@@ -1,104 +1,104 @@
 {
- "fetched_at": "2026-12-10T20:38+09:00",
+ "fetched_at": "2026-12-11T20:37+09:00",
  "errors": [],
  "quotes": [
   {
    "code": "006400",
    "name": "삼성SDI",
-   "price": 473000.0,
-   "change": 10000.0,
-   "changePct": 2.16,
+   "price": 460000.0,
+   "change": -13000.0,
+   "changePct": -2.75,
    "hi52": 723000.0,
    "lo52": 259000.0,
-   "per": -56.82,
-   "pbr": 1.74,
-   "marketCapEok": 381170.0,
+   "per": -55.26,
+   "pbr": 1.69,
+   "marketCapEok": 370693.0,
    "sector": "전기·전자",
-   "date": "2026-12-10"
+   "date": "2026-12-11"
   },
   {
    "code": "0072R0",
    "name": "TIGER KRX금현물",
-   "price": 10710.0,
-   "change": 70.0,
-   "changePct": 0.66,
+   "price": 10415.0,
+   "change": -295.0,
+   "changePct": -2.75,
    "hi52": 18095.0,
    "lo52": 10035.0,
    "per": 0.0,
    "pbr": 0.0,
-   "marketCapEok": 10062.0,
+   "marketCapEok": 9806.0,
    "sector": "ETF(실물복제/수익증권)",
-   "date": "2026-12-10"
+   "date": "2026-12-11"
   },
   {
    "code": "010130",
    "name": "고려아연",
-   "price": 999000.0,
-   "change": 7000.0,
-   "changePct": 0.71,
+   "price": 980000.0,
+   "change": -14000.0,
+   "changePct": -1.41,
    "hi52": 2188000.0,
    "lo52": 712000.0,
-   "per": 25.94,
-   "pbr": 1.89,
-   "marketCapEok": 208521.0,
+   "per": 25.45,
+   "pbr": 1.86,
+   "marketCapEok": 204555.0,
    "sector": "금속",
-   "date": "2026-12-10"
+   "date": "2026-12-11"
   },
   {
    "code": "0131V0",
    "name": "1Q 미국우주항공테크",
-   "price": 8855.0,
-   "change": 150.0,
-   "changePct": 1.72,
+   "price": 8640.0,
+   "change": -215.0,
+   "changePct": -2.43,
    "hi52": 16925.0,
    "lo52": 8055.0,
    "per": 0.0,
    "pbr": 0.0,
-   "marketCapEok": 2842.0,
+   "marketCapEok": 2773.0,
    "sector": "ETF(실물복제/수익증권)",
-   "date": "2026-12-10"
+   "date": "2026-12-11"
   },
   {
    "code": "0173Y0",
    "name": "KODEX 미국AI광통신네트워크",
-   "price": 7275.0,
-   "change": 280.0,
-   "changePct": 4.0,
+   "price": 6845.0,
+   "change": -430.0,
+   "changePct": -5.91,
    "hi52": 16450.0,
    "lo52": 6330.0,
    "per": 0.0,
    "pbr": 0.0,
-   "marketCapEok": 2466.0,
+   "marketCapEok": 2314.0,
    "sector": "ETF(실물복제/수익증권)",
-   "date": "2026-12-10"
+   "date": "2026-12-11"
   },
   {
    "code": "214980",
    "name": "KODEX 단기채권PLUS",
-   "price": 114800.0,
-   "change": 15.0,
-   "changePct": 0.01,
+   "price": 114840.0,
+   "change": 40.0,
+   "changePct": 0.03,
    "hi52": 125950.0,
    "lo52": 114365.0,
    "per": 0.0,
    "pbr": 0.0,
-   "marketCapEok": 17905.0,
+   "marketCapEok": 18015.0,
    "sector": "ETF(실물복제/수익증권)",
-   "date": "2026-12-10"
+   "date": "2026-12-11"
   },
   {
    "code": "352540",
    "name": "KODEX 일본부동산리츠(H)",
-   "price": 10230.0,
-   "change": 30.0,
-   "changePct": 0.29,
+   "price": 10300.0,
+   "change": 70.0,
+   "changePct": 0.68,
    "hi52": 13180.0,
    "lo52": 10060.0,
    "per": 0.0,
    "pbr": 0.0,
-   "marketCapEok": 348.0,
+   "marketCapEok": 350.0,
    "sector": "ETF(실물복제/수익증권)",
-   "date": "2026-12-10"
+   "date": "2026-12-11"
   }
  ],
  "weekly": [
@@ -600,7 +600,7 @@
   {
    "code": "006400",
    "date": "2026-12-07",
-   "close": 473000.0
+   "close": 460000.0
   },
   {
    "code": "0072R0",
@@ -985,7 +985,7 @@
   {
    "code": "0072R0",
    "date": "2026-12-07",
-   "close": 10710.0
+   "close": 10415.0
   },
   {
    "code": "010130",
@@ -1485,7 +1485,7 @@
   {
    "code": "010130",
    "date": "2026-12-07",
-   "close": 999000.0
+   "close": 980000.0
   },
   {
    "code": "0131V0",
@@ -1760,7 +1760,7 @@
   {
    "code": "0131V0",
    "date": "2026-12-07",
-   "close": 8855.0
+   "close": 8640.0
   },
   {
    "code": "0173Y0",
@@ -1945,7 +1945,7 @@
   {
    "code": "0173Y0",
    "date": "2026-12-07",
-   "close": 7275.0
+   "close": 6845.0
   },
   {
    "code": "214980",
@@ -2445,7 +2445,7 @@
   {
    "code": "214980",
    "date": "2026-12-07",
-   "close": 114800.0
+   "close": 114840.0
   },
   {
    "code": "352540",
@@ -2945,7 +2945,7 @@
   {
    "code": "352540",
    "date": "2026-12-07",
-   "close": 10230.0
+   "close": 10300.0
   }
  ],
  "financials": [
@@ -3148,10 +3148,6 @@
  ],
  "fx": [
   {
-   "date": "2026-11-20",
-   "usdkrw": 1330.8
-  },
-  {
    "date": "2026-11-23",
    "usdkrw": 1337.3
   },
@@ -3206,6 +3202,10 @@
   {
    "date": "2026-12-10",
    "usdkrw": 1320.0
+  },
+  {
+   "date": "2026-12-11",
+   "usdkrw": 1319.6
   }
  ],
  "secrets_seen": {
@@ -3223,6 +3223,6 @@
   "214980",
   "352540"
  ],
- "kis_date": "2026-12-10",
+ "kis_date": "2026-12-11",
  "kis_missing": []
 }
