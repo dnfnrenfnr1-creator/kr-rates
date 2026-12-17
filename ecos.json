@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-17T15:38+09:00",
+ "fetched_at": "2026-12-17T17:38+09:00",
  "errors": [],
  "rows": [
   {
@@ -304,13 +304,13 @@
   },
   {
    "date": "2026-12-17",
+   "KR_CD91": 3.42,
+   "KR_3Y": 3.51,
+   "KR_10Y": 3.645,
+   "KR_AA3Y": 4.199,
+   "KR_BBB3Y": 10.023,
    "USDKRW": 1350.8,
-   "KR_BASE": null,
-   "KR_CD91": null,
-   "KR_3Y": null,
-   "KR_10Y": null,
-   "KR_AA3Y": null,
-   "KR_BBB3Y": null
+   "KR_BASE": null
   }
  ],
  "monthly": [
