@@ -1,17 +1,7 @@
 {
- "fetched_at": "2026-12-21T18:14+09:00",
+ "fetched_at": "2026-12-22T09:28+09:00",
  "errors": [],
  "rows": [
-  {
-   "date": "2026-11-21",
-   "KR_BASE": 3.0,
-   "KR_CD91": null,
-   "KR_3Y": null,
-   "KR_10Y": null,
-   "KR_AA3Y": null,
-   "KR_BBB3Y": null,
-   "USDKRW": null
-  },
   {
    "date": "2026-11-22",
    "KR_BASE": 3.0,
@@ -440,13 +430,13 @@
    "date": "2026-10-01",
    "KR_CPI": 120.73,
    "KR_CORE": 119.22,
-   "KR_PPI": 129.66
+   "KR_PPI": 129.76
   },
   {
    "date": "2026-11-01",
    "KR_CPI": 120.4,
    "KR_CORE": 119.12,
-   "KR_PPI": null
+   "KR_PPI": 129.27
   }
  ]
 }
