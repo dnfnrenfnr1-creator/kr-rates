@@ -98,7 +98,7 @@ INDICES = [
     {"key": "NASDAQ", "name": "나스닥 종합", "kind": "us", "codes": ["COMP", ".IXIC", "IXIC"]},
     {"key": "SP500", "name": "S&P500", "kind": "us", "codes": ["SPX", ".SPX", ".INX"]},
     {"key": "DOW", "name": "다우", "kind": "us", "codes": [".DJI", "DJI", "DJIA"]},
-    {"key": "RUSSELL2000", "name": "러셀2000", "kind": "us", "codes": ["RUT", ".RUT", "RTY", "RUA", "R2K", "^RUT"], "etf": ("AMS", "IWM")},
+    {"key": "RUSSELL2000", "name": "러셀2000", "kind": "us", "codes": ["RUT", ".RUT", "RTY", "RUA", "R2K", "^RUT"]},
 ]
 
 
@@ -209,7 +209,9 @@ def fetch_indices(token, key, secret):
                     got = True
             except Exception as e:
                 errors.append(f"지수 {ix['name']} ETF 대용: {e}")
-        if not got:
+        if not got and ix["key"] == "RUSSELL2000":
+            out["index_skipped"] = out.get("index_skipped", []) + [ix["name"]]  # 못 받아도 괜찮다고 함 — 오류로 안 알림
+        elif not got:
             errors.append(f"지수 {ix['name']}: 받지 못했어요(시도한 코드 {', '.join(ix['codes'])})")
 
 
