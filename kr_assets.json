@@ -1,8 +1,6 @@
 {
- "fetched_at": "2026-12-29T20:26+09:00",
- "errors": [
-  "지수 러셀2000: 받지 못했어요(시도한 코드 RUT, .RUT, RUI)"
- ],
+ "fetched_at": "2026-12-29T20:38+09:00",
+ "errors": [],
  "quotes": [
   {
    "code": "006400",
@@ -24798,5 +24796,6 @@
   "352540"
  ],
  "kis_date": "2026-12-29",
- "kis_missing": []
+ "kis_missing": [],
+ "kis_reused": true
 }
