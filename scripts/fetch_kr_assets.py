@@ -6,6 +6,7 @@
   접근토큰은 하루 1회 발급이 원칙이라, 같은 날 이미 받은 시세가 있으면 토큰을 새로 받지 않고 재사용한다.
 - DART: 최근 사업보고서 주요계정(매출액·영업이익·당기순이익, 3개년), 최근 90일 공시 목록
   ETF처럼 DART 고유번호가 없는 종목은 재무·공시를 건너뛴다.
+- 한국투자증권 지수: 코스피·코스닥·나스닥·S&P500·다우·러셀2000 일봉(약 300일)과 월봉(최대 약 65년, 고점 계산용)
 - ECOS: 원/달러 매매기준율(731Y001 / 0000001) 최근 영업일 값 — 현황판 달러 자산 원화 환산용
 필요한 Secrets: KIS_APP_KEY, KIS_APP_SECRET, DART_KEY, ECOS_KEY
 """
@@ -20,7 +21,8 @@ DART = "https://opendart.fss.or.kr/api"
 
 errors = []
 out = {"fetched_at": NOW.strftime("%Y-%m-%dT%H:%M+09:00"), "errors": errors,
-       "quotes": [], "weekly": [], "financials": [], "disclosures": [], "fx": []}
+       "quotes": [], "weekly": [], "financials": [], "disclosures": [], "fx": [],
+       "indices": [], "index_daily": [], "index_monthly": []}
 
 
 def http(url, data=None, headers=None, timeout=40):
@@ -83,7 +85,94 @@ def reuse_today(codes):
     have = {q.get("code") for q in prev.get("quotes") or []} | set(prev.get("kis_missing") or [])
     if not set(codes) <= have:
         return None
+    if not prev.get("indices"):
+        return None  # 지수를 아직 안 받은 날이면 새로 받는다
     return prev
+
+
+
+# ---------- 지수 (한국투자증권, 같은 토큰) ----------
+INDICES = [
+    {"key": "KOSPI", "name": "코스피", "kind": "kr", "codes": ["0001"]},
+    {"key": "KOSDAQ", "name": "코스닥", "kind": "kr", "codes": ["1001"]},
+    {"key": "NASDAQ", "name": "나스닥 종합", "kind": "us", "codes": ["COMP", ".IXIC", "IXIC"]},
+    {"key": "SP500", "name": "S&P500", "kind": "us", "codes": ["SPX", ".SPX", ".INX"]},
+    {"key": "DOW", "name": "다우", "kind": "us", "codes": [".DJI", "DJI", "DJIA"]},
+    {"key": "RUSSELL2000", "name": "러셀2000", "kind": "us", "codes": ["RUT", ".RUT", "RUI"]},
+]
+
+
+def _idx_call(kind, code, d1, d2, period, token, key, secret):
+    if kind == "kr":
+        return kis_get("/uapi/domestic-stock/v1/quotations/inquire-daily-indexchartprice", "FHKUP03500100",
+                       {"FID_COND_MRKT_DIV_CODE": "U", "FID_INPUT_ISCD": code, "FID_INPUT_DATE_1": d1,
+                        "FID_INPUT_DATE_2": d2, "FID_PERIOD_DIV_CODE": period}, token, key, secret)
+    return kis_get("/uapi/overseas-price/v1/quotations/inquire-daily-chartprice", "FHKST03030100",
+                   {"FID_COND_MRKT_DIV_CODE": "N", "FID_INPUT_ISCD": code, "FID_INPUT_DATE_1": d1,
+                    "FID_INPUT_DATE_2": d2, "FID_PERIOD_DIV_CODE": period}, token, key, secret)
+
+
+def _pick(row, suffix):
+    for k, v in row.items():
+        if k.endswith(suffix):
+            n = num(v)
+            if n:
+                return n
+    return None
+
+
+def _idx_rows(res):
+    rows = []
+    for r in res.get("output2") or []:
+        d = r.get("stck_bsop_date") or ""
+        c, h = _pick(r, "nmix_prpr"), _pick(r, "nmix_hgpr")
+        if len(d) == 8 and c:
+            rows.append({"date": f"{d[:4]}-{d[4:6]}-{d[6:]}", "close": c, "high": h or c})
+    return rows
+
+
+def _idx_pages(kind, code, period, span_days, pages, token, key, secret):
+    end = NOW.date()
+    allrows, seen = [], set()
+    for _ in range(pages):
+        d1 = (end - dt.timedelta(days=span_days)).strftime("%Y%m%d")
+        res = _idx_call(kind, code, d1, end.strftime("%Y%m%d"), period, token, key, secret)
+        rows = [r for r in _idx_rows(res) if r["date"] not in seen]
+        if not rows:
+            break
+        for r in rows:
+            seen.add(r["date"])
+        allrows += rows
+        first = min(r["date"] for r in rows)
+        end = dt.date.fromisoformat(first) - dt.timedelta(days=1)
+        if end.year < 1970:
+            break
+    return sorted(allrows, key=lambda r: r["date"]), res
+
+
+def fetch_indices(token, key, secret):
+    for ix in INDICES:
+        got = False
+        for code in ix["codes"]:
+            try:
+                daily, last = _idx_pages(ix["kind"], code, "D", 145, 3, token, key, secret)
+                if len(daily) < 20:
+                    continue
+                monthly, _ = _idx_pages(ix["kind"], code, "M", 3100, 8, token, key, secret)
+                o1 = (last or {}).get("output1") or {}
+                d = daily[-1]
+                out["indices"].append({
+                    "key": ix["key"], "name": ix["name"], "code": code, "date": d["date"], "close": d["close"],
+                    "changePct": _pick(o1, "prdy_ctrt"), "firstMonth": monthly[0]["date"][:7] if monthly else None})
+                out["index_daily"] += [{"key": ix["key"], **r} for r in daily]
+                out["index_monthly"] += [{"key": ix["key"], "month": r["date"][:7], "high": r["high"], "close": r["close"]} for r in monthly]
+                got = True
+                break
+            except Exception as e:
+                last_err = e
+                continue
+        if not got:
+            errors.append(f"지수 {ix['name']}: 받지 못했어요(시도한 코드 {', '.join(ix['codes'])})")
 
 
 def fetch_kis(codes):
@@ -94,6 +183,8 @@ def fetch_kis(codes):
         out["kis_date"] = prev.get("kis_date")
         out["kis_missing"] = [c for c in prev.get("kis_missing") or [] if c in codes]
         out["kis_reused"] = True
+        for k in ("indices", "index_daily", "index_monthly"):
+            out[k] = prev.get(k) or []
         for c in out["kis_missing"]:
             errors.append(f"KIS 시세 {c}: 시세가 없어요(종목코드를 확인해 주세요. 영문 O와 숫자 0이 헷갈리기 쉬워요)")
         return {q["code"]: q.get("name") for q in out["quotes"]}
@@ -108,6 +199,10 @@ def fetch_kis(codes):
         return {}
     out["kis_date"] = NOW.strftime("%Y-%m-%d")
     out["kis_missing"] = []
+    try:
+        fetch_indices(token, key, secret)
+    except Exception as e:
+        errors.append(f"지수: {e}")
     names = {}
     start = (NOW - dt.timedelta(days=730)).strftime("%Y%m%d")
     end = NOW.strftime("%Y%m%d")
@@ -242,8 +337,8 @@ codes = load_tickers()
 out["secrets_seen"] = {k: bool(os.environ.get(k)) for k in ("KIS_APP_KEY", "KIS_APP_SECRET", "DART_KEY", "ECOS_KEY")}
 fetch_fx()
 out["codes"] = codes
+names = fetch_kis(codes)
 if codes:
-    names = fetch_kis(codes)
     fetch_dart(codes, names)
 # 혹시라도 오류 문구에 키 값이 섞이면 가린다(이 파일은 공개 저장소에 올라감)
 _secrets = [v for v in (os.environ.get(k) for k in ("KIS_APP_KEY", "KIS_APP_SECRET", "DART_KEY", "ECOS_KEY")) if v and len(v) >= 6]
