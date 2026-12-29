@@ -98,7 +98,7 @@ INDICES = [
     {"key": "NASDAQ", "name": "나스닥 종합", "kind": "us", "codes": ["COMP", ".IXIC", "IXIC"]},
     {"key": "SP500", "name": "S&P500", "kind": "us", "codes": ["SPX", ".SPX", ".INX"]},
     {"key": "DOW", "name": "다우", "kind": "us", "codes": [".DJI", "DJI", "DJIA"]},
-    {"key": "RUSSELL2000", "name": "러셀2000", "kind": "us", "codes": ["RUT", ".RUT", "RUI"]},
+    {"key": "RUSSELL2000", "name": "러셀2000", "kind": "us", "codes": ["RUT", ".RUT", "RTY", "RUA", "R2K", "^RUT"], "etf": ("AMS", "IWM")},
 ]
 
 
@@ -150,12 +150,33 @@ def _idx_pages(kind, code, period, span_days, pages, token, key, secret):
     return sorted(allrows, key=lambda r: r["date"]), res
 
 
+def _etf_pages(excd, sym, gubn, pages, token, key, secret):
+    """해외주식 기간별시세(ETF). gubn 0=일, 2=월. 한 번에 100개, BYMD로 과거로 넘긴다."""
+    rows, seen, bymd = [], set(), ""
+    for _ in range(pages):
+        res = kis_get("/uapi/overseas-price/v1/quotations/dailyprice", "HHDFS76240000",
+                      {"AUTH": "", "EXCD": excd, "SYMB": sym, "GUBN": gubn, "BYMD": bymd, "MODP": "1"}, token, key, secret)
+        got = []
+        for r in res.get("output2") or []:
+            d, c, h = r.get("xymd") or "", num(r.get("clos")), num(r.get("high"))
+            if len(d) == 8 and c and d not in seen:
+                seen.add(d); got.append({"date": f"{d[:4]}-{d[4:6]}-{d[6:]}", "close": c, "high": h or c})
+        if not got:
+            break
+        rows += got
+        bymd = (dt.date.fromisoformat(min(g["date"] for g in got)) - dt.timedelta(days=1)).strftime("%Y%m%d")
+    return sorted(rows, key=lambda r: r["date"])
+
+
 def fetch_indices(token, key, secret):
     for ix in INDICES:
         got = False
         for code in ix["codes"]:
             try:
-                daily, last = _idx_pages(ix["kind"], code, "D", 145, 3, token, key, secret)
+                if ix["kind"] == "kr":
+                    daily, last = _idx_pages(ix["kind"], code, "D", 72, 8, token, key, secret)
+                else:
+                    daily, last = _idx_pages(ix["kind"], code, "D", 145, 3, token, key, secret)
                 if len(daily) < 20:
                     continue
                 monthly, _ = _idx_pages(ix["kind"], code, "M", 3100, 8, token, key, secret)
@@ -171,6 +192,23 @@ def fetch_indices(token, key, secret):
             except Exception as e:
                 last_err = e
                 continue
+        if not got and ix.get("etf"):
+            try:
+                excd, sym = ix["etf"]
+                daily = _etf_pages(excd, sym, "0", 4, token, key, secret)
+                monthly = _etf_pages(excd, sym, "2", 4, token, key, secret)
+                if len(daily) >= 20:
+                    d = daily[-1]
+                    prev = daily[-2]["close"] if len(daily) > 1 else None
+                    out["indices"].append({
+                        "key": ix["key"], "name": f"{ix['name']} ({sym} 대용)", "code": sym, "date": d["date"], "close": d["close"],
+                        "changePct": round((d["close"] / prev - 1) * 100, 2) if prev else None,
+                        "firstMonth": monthly[0]["date"][:7] if monthly else None, "proxy": True})
+                    out["index_daily"] += [{"key": ix["key"], **r} for r in daily]
+                    out["index_monthly"] += [{"key": ix["key"], "month": r["date"][:7], "high": r["high"], "close": r["close"]} for r in monthly]
+                    got = True
+            except Exception as e:
+                errors.append(f"지수 {ix['name']} ETF 대용: {e}")
         if not got:
             errors.append(f"지수 {ix['name']}: 받지 못했어요(시도한 코드 {', '.join(ix['codes'])})")
 
