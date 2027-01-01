@@ -8,6 +8,8 @@
   ETF처럼 DART 고유번호가 없는 종목은 재무·공시를 건너뛴다.
 - 한국투자증권 지수: 코스피·코스닥·나스닥·S&P500·다우·러셀2000 일봉(약 300일)과 월봉(최대 약 65년, 고점 계산용)
 - ECOS: 원/달러 매매기준율(731Y001 / 0000001) 최근 영업일 값 — 현황판 달러 자산 원화 환산용
+- 미국 보유 종목: us_tickers.txt (한 줄에 티커 하나) — 한국투자증권 해외주식 기간별시세로 최근 약 100영업일 종가.
+  현황판 총 평가액의 미국 주식 현재가로 쓴다(us_quotes, us_daily).
 필요한 Secrets: KIS_APP_KEY, KIS_APP_SECRET, DART_KEY, ECOS_KEY
 """
 import io, json, os, re, time, zipfile, urllib.request, urllib.parse, datetime as dt
@@ -22,7 +24,7 @@ DART = "https://opendart.fss.or.kr/api"
 errors = []
 out = {"fetched_at": NOW.strftime("%Y-%m-%dT%H:%M+09:00"), "errors": errors,
        "quotes": [], "weekly": [], "financials": [], "disclosures": [], "fx": [],
-       "indices": [], "index_daily": [], "index_monthly": []}
+       "indices": [], "index_daily": [], "index_monthly": [], "us_quotes": [], "us_daily": []}
 
 
 def http(url, data=None, headers=None, timeout=40):
@@ -51,6 +53,19 @@ def load_tickers():
     except FileNotFoundError:
         errors.append("kr_tickers.txt 없음")
     return codes
+
+
+def load_us_tickers():
+    syms = []
+    try:
+        with open("us_tickers.txt", encoding="utf-8") as f:
+            for line in f:
+                t = line.split("#", 1)[0].strip().upper()
+                if re.fullmatch(r"[A-Z][A-Z0-9.-]{0,9}", t) and t not in syms:
+                    syms.append(t)
+    except FileNotFoundError:
+        pass
+    return syms
 
 
 # ---------- 한국투자증권 ----------
@@ -87,6 +102,9 @@ def reuse_today(codes):
         return None
     if not prev.get("indices"):
         return None  # 지수를 아직 안 받은 날이면 새로 받는다
+    have_us = {q.get("symbol") for q in prev.get("us_quotes") or []} | set(prev.get("us_missing") or [])
+    if not set(US) <= have_us:
+        return None  # 미국 종목이 새로 생겼거나 아직 안 받은 날
     return prev
 
 
@@ -215,6 +233,36 @@ def fetch_indices(token, key, secret):
             errors.append(f"지수 {ix['name']}: 받지 못했어요(시도한 코드 {', '.join(ix['codes'])})")
 
 
+US_EXCD = ["NYS", "AMS", "NAS"]  # 뉴욕·아멕스(NYSE Arca 포함)·나스닥 순서로 시도
+
+
+def fetch_us(token, key, secret):
+    """미국 보유 종목 일별 종가(최근 약 100영업일). 거래소를 모르니 순서대로 시도한다."""
+    out["us_missing"] = []
+    for sym in US:
+        got = None
+        for excd in US_EXCD:
+            try:
+                rows = _etf_pages(excd, sym, "0", 1, token, key, secret)
+            except Exception as e:
+                rows = []
+                last_err = e
+            if rows:
+                got = (excd, rows)
+                break
+        if not got:
+            out["us_missing"].append(sym)
+            errors.append(f"KIS 미국 {sym}: 시세가 없어요(티커를 확인해 주세요)")
+            continue
+        excd, rows = got
+        d, prev = rows[-1], (rows[-2] if len(rows) > 1 else None)
+        out["us_quotes"].append({
+            "symbol": sym, "excd": excd, "price": d["close"], "date": d["date"],
+            "prevClose": prev["close"] if prev else None,
+            "changePct": round((d["close"] / prev["close"] - 1) * 100, 2) if prev and prev["close"] else None})
+        out["us_daily"] += [{"symbol": sym, "date": r["date"], "close": r["close"]} for r in rows]
+
+
 def fetch_kis(codes):
     prev = reuse_today(codes)
     if prev is not None:
@@ -225,6 +273,9 @@ def fetch_kis(codes):
         out["kis_reused"] = True
         for k in ("indices", "index_daily", "index_monthly"):
             out[k] = prev.get(k) or []
+        out["us_quotes"] = [q for q in prev.get("us_quotes") or [] if q.get("symbol") in US]
+        out["us_daily"] = [r for r in prev.get("us_daily") or [] if r.get("symbol") in US]
+        out["us_missing"] = [t for t in prev.get("us_missing") or [] if t in US]
         for c in out["kis_missing"]:
             errors.append(f"KIS 시세 {c}: 시세가 없어요(종목코드를 확인해 주세요. 영문 O와 숫자 0이 헷갈리기 쉬워요)")
         return {q["code"]: q.get("name") for q in out["quotes"]}
@@ -243,6 +294,10 @@ def fetch_kis(codes):
         fetch_indices(token, key, secret)
     except Exception as e:
         errors.append(f"지수: {e}")
+    try:
+        fetch_us(token, key, secret)
+    except Exception as e:
+        errors.append(f"미국 종목: {e}")
     names = {}
     start = (NOW - dt.timedelta(days=730)).strftime("%Y%m%d")
     end = NOW.strftime("%Y%m%d")
@@ -374,6 +429,8 @@ def fetch_fx():
 
 
 codes = load_tickers()
+US = load_us_tickers()
+out["us_symbols"] = US
 out["secrets_seen"] = {k: bool(os.environ.get(k)) for k in ("KIS_APP_KEY", "KIS_APP_SECRET", "DART_KEY", "ECOS_KEY")}
 fetch_fx()
 out["codes"] = codes
@@ -390,6 +447,6 @@ def _scrub(t):
 out["errors"] = errors[:] = [_scrub(e) for e in errors]
 with open("kr_assets.json", "w", encoding="utf-8") as f:
     json.dump(out, f, ensure_ascii=False, indent=1)
-print(f"환율 {len(out['fx'])}일, 종목 {len(codes)}개, 시세 {len(out['quotes'])}, 주간 {len(out['weekly'])}, 재무 {len(out['financials'])}, 공시 {len(out['disclosures'])}, 오류 {len(errors)}")
+print(f"환율 {len(out['fx'])}일, 종목 {len(codes)}개, 시세 {len(out['quotes'])}, 미국 {len(out['us_quotes'])}/{len(US)}, 주간 {len(out['weekly'])}, 재무 {len(out['financials'])}, 공시 {len(out['disclosures'])}, 오류 {len(errors)}")
 for e in errors:
     print("  -", e)

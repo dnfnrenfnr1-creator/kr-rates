@@ -5,7 +5,7 @@ on:
   # 현황판 예약 작업(평일 20:37)이 .kr_request 를 바꿔 하루 한 번만 깨운다.
   workflow_dispatch:           # Actions 탭에서 수동 실행 가능
   push:
-    paths: ["kr_tickers.txt", "scripts/fetch_kr_assets.py", ".kr_request"]  # 종목 목록·스크립트가 바뀌거나 현황판 예약 작업이 요청하면 바로 한 번 받기
+    paths: ["kr_tickers.txt", "us_tickers.txt", "scripts/fetch_kr_assets.py", ".kr_request"]  # 종목 목록·스크립트가 바뀌거나 현황판 예약 작업이 요청하면 바로 한 번 받기
 
 permissions:
   contents: write
