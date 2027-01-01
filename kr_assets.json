@@ -1,5 +1,5 @@
 {
- "fetched_at": "2027-01-01T10:25+09:00",
+ "fetched_at": "2027-01-01T20:38+09:00",
  "errors": [],
  "quotes": [
   {
@@ -29661,8 +29661,6 @@
  ],
  "kis_date": "2027-01-01",
  "kis_missing": [],
- "index_skipped": [
-  "러셀2000"
- ],
+ "kis_reused": true,
  "us_missing": []
 }
